@@ -107,7 +107,7 @@ On launch, the app asks GitHub for the latest release of this repo. If that tag 
 
 `versionCode` and `versionName` live in `android/app/build.gradle`.
 
-GitHub Actions builds a signed APK when a tag like `v1.0.1` is pushed, then publishes a GitHub Release.
+GitHub Actions builds a signed APK when a tag like `v1.0.1` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
 
 ### Signing secrets
 
