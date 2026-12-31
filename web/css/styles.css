@@ -1,0 +1,187 @@
+:root {
+  --bg: #1b2416;
+  --panel: rgba(18, 24, 14, 0.92);
+  --ink: #f4ecd8;
+  --muted: #cbbf9e;
+  --accent: #d7b15a;
+  --card: #2a3522;
+  --line: rgba(244, 236, 216, 0.14);
+  --danger: #c46b4a;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  background: #1a2214;
+}
+
+body.playing #game-canvas { display: block; }
+body.playing #app { display: none; }
+
+#app {
+  height: 100%;
+  overflow: auto;
+  touch-action: pan-y;
+  background:
+    linear-gradient(180deg, rgba(12,16,10,0.55), rgba(12,16,10,0.82)),
+    url("../assets/backgrounds/leaves.jpg") center/cover;
+}
+
+.screen {
+  display: none;
+  min-height: 100%;
+  padding: 28px 22px 40px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.screen.active { display: block; }
+
+h1, h2, h3 { font-family: Georgia, serif; margin: 0 0 10px; }
+h1 { font-size: 2.2rem; }
+h2 { font-size: 1.7rem; }
+p { color: var(--muted); line-height: 1.45; }
+
+.hero {
+  display: grid;
+  gap: 18px;
+  padding-top: 18px;
+}
+.hero-card, .panel, .bird-card, .stat-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.brand img {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+button, .btn {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: #241a08;
+  cursor: pointer;
+}
+button.secondary, .btn.secondary {
+  background: #3a4730;
+  color: var(--ink);
+}
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+button.danger { background: var(--danger); color: white; }
+button:disabled { opacity: 0.5; }
+
+.bird-card {
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+  background: var(--card);
+}
+.bird-card.selected {
+  outline: 3px solid var(--accent);
+}
+.bird-card small { display: block; color: var(--muted); margin-top: 6px; font-weight: 400; }
+
+label.field {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  color: var(--ink);
+}
+input[type="range"], select, input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #1c2418;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #24301e;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: rgba(8, 10, 6, 0.62);
+  z-index: 20;
+  padding: 20px;
+}
+.overlay.active { display: grid; }
+.overlay .panel { width: min(520px, 100%); }
+
+.muted { color: var(--muted); }
+.note { font-size: 0.95rem; }
+.update-banner {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #3d4a28;
+}
+.update-banner.show { display: block; }

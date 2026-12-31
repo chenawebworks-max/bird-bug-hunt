@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b2416" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Bird Bug Hunt</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="shortcut icon" href="assets/icons/icon-48.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="app">
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="brand">
+          <img src="assets/icons/icon-192.png" alt="" />
+          <div>
+            <h1>Bird Bug Hunt</h1>
+            <p>A foraging game for pet birds. Peck the crawlies. No losing, just hunting.</p>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h2 id="home-profile">Milly</h2>
+          <p id="home-bird-note" class="note"></p>
+          <div class="row" style="margin-top:14px">
+            <button id="btn-play">Play</button>
+            <button id="btn-birds" class="secondary">Choose bird</button>
+            <button id="btn-custom" class="secondary">Custom</button>
+            <button id="btn-profiles" class="ghost">Profiles</button>
+            <button id="btn-stats" class="ghost">Stats</button>
+          </div>
+          <div id="update-banner" class="update-banner"></div>
+        </div>
+        <p class="note">During play, hold a finger still for 3 seconds to pause. Ordinary pecks never open menus.</p>
+      </div>
+    </section>
+
+    <section id="screen-birds" class="screen">
+      <div class="topbar">
+        <h2>Choose a bird</h2>
+        <button class="ghost" data-back="home">Back</button>
+      </div>
+      <p>Each bird loads the bugs it is most likely to hunt, based on wild foraging and common feeder insects.</p>
+      <div id="bird-grid" class="grid"></div>
+    </section>
+
+    <section id="screen-custom" class="screen">
+      <div class="topbar">
+        <h2>Custom options</h2>
+        <button class="ghost" data-back="home">Back</button>
+      </div>
+      <div class="panel">
+        <label class="field">Profile name
+          <input id="opt-profile" type="text" maxlength="24" />
+        </label>
+        <h3>Bugs on screen</h3>
+        <div id="bug-checks" class="checks"></div>
+        <label class="field">Bug count <span id="opt-count-val"></span>
+          <input id="opt-count" type="range" min="3" max="14" step="1" />
+        </label>
+        <label class="field">Speed <span id="opt-speed-val"></span>
+          <input id="opt-speed" type="range" min="0.5" max="1.8" step="0.05" />
+        </label>
+        <label class="field">Size <span id="opt-size-val"></span>
+          <input id="opt-size" type="range" min="0.7" max="1.6" step="0.05" />
+        </label>
+        <label class="field">Background
+          <select id="opt-bg"></select>
+        </label>
+        <label class="field">Sound volume <span id="opt-vol-val"></span>
+          <input id="opt-vol" type="range" min="0" max="1" step="0.05" />
+        </label>
+        <label class="field">Session timer
+          <select id="opt-timer">
+            <option value="0">No timer</option>
+            <option value="3">3 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+          </select>
+        </label>
+        <div class="checks">
+          <label class="check"><input id="opt-sound" type="checkbox" /> Sound on</label>
+          <label class="check"><input id="opt-ambient" type="checkbox" /> Soft nature bed</label>
+          <label class="check"><input id="opt-vibrate" type="checkbox" /> Vibration</label>
+          <label class="check"><input id="opt-colorblind" type="checkbox" /> Colorblind outlines</label>
+          <label class="check"><input id="opt-contrast" type="checkbox" /> High-contrast ground</label>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button id="btn-save-custom">Save and play</button>
+          <button id="btn-save-profile" class="secondary">Save profile</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-profiles" class="screen">
+      <div class="topbar">
+        <h2>Saved profiles</h2>
+        <button class="ghost" data-back="home">Back</button>
+      </div>
+      <div id="profile-list" class="grid"></div>
+    </section>
+
+    <section id="screen-stats" class="screen">
+      <div class="topbar">
+        <h2>Session stats</h2>
+        <button class="ghost" data-back="home">Back</button>
+      </div>
+      <div id="stats-body"></div>
+    </section>
+  </div>
+
+  <div id="pause-overlay" class="overlay">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p>The bird cannot open this screen with a quick peck. Hold again during play to return here.</p>
+      <div class="row">
+        <button id="btn-resume">Keep playing</button>
+        <button id="btn-pause-custom" class="secondary">Options</button>
+        <button id="btn-end" class="danger">End session</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="update-overlay" class="overlay">
+    <div class="panel">
+      <h2>Update available</h2>
+      <p id="update-copy"></p>
+      <div class="row">
+        <button id="btn-install-update">Install update</button>
+        <button id="btn-skip-update" class="secondary">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
