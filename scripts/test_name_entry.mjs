@@ -116,17 +116,22 @@ async function skipIntro(page) {
 
 async function revealTitle(page) {
   await page.locator("#intro.active").waitFor({ timeout: 4000 });
-  await page.locator("#intro-video").evaluate((video) => {
-    const show = () => {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        video.currentTime = Math.max(0, video.duration - 1.4);
-      }
-    };
-    if (video.readyState >= 1) show();
-    else video.addEventListener("loadedmetadata", show, { once: true });
+  await page.waitForFunction(() => {
+    const video = document.getElementById("intro-video");
+    return video && Number.isFinite(video.duration) && video.duration > 0 && video.readyState >= 1;
   });
-  await page.waitForSelector("#intro-title:not([hidden])", { timeout: 4000 });
-  await page.waitForFunction(() => document.getElementById("intro").classList.contains("title-ready"));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.locator("#intro-video").evaluate((video) => {
+      video.currentTime = Math.max(0, video.duration - 1.4);
+    });
+    try {
+      await page.waitForSelector("#intro-title:not([hidden])", { timeout: 2500 });
+      await page.waitForFunction(() => document.getElementById("intro").classList.contains("title-ready"));
+      return;
+    } catch (err) {
+      if (attempt === 2) throw err;
+    }
+  }
 }
 
 const server = await startServer();
@@ -256,6 +261,7 @@ try {
 
   await withPage(async (page) => {
     await page.setViewportSize({ width: 740, height: 360 });
+    await page.waitForFunction(() => (document.getElementById("intro-video").getAttribute("src") || "").includes("intro-landscape.mp4"));
     await revealTitle(page);
     assert.match(await page.locator("#intro-video").getAttribute("src"), /intro-landscape\.mp4/);
     const landscapeButton = await page.locator("#btn-intro-start").boundingBox();
