@@ -28,10 +28,22 @@ function waitForServer(url, tries = 40) {
   });
 }
 
+function chromeExecutable() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/local/bin/google-chrome",
+    "/usr/local/bin/google-chrome-stable",
+  ];
+  return candidates.find((candidate) => candidate && fs.existsSync(candidate));
+}
+
 async function withPage(run, storage) {
+  const executablePath = chromeExecutable();
   const browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROME_PATH || "/usr/local/bin/google-chrome",
+    ...(executablePath ? { executablePath } : { channel: "chrome" }),
     args: ["--autoplay-policy=no-user-gesture-required"],
   });
   const context = await browser.newContext({
