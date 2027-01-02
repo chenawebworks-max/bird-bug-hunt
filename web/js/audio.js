@@ -1,7 +1,15 @@
 /**
  * Soft, generated sound effects. No samples, no third-party recordings.
- * Levels stay low so the game does not startle a bird.
+ * Score sounds stay short, mid-pitched, and quiet so they do not startle a bird.
  */
+
+export const SCORE_SOUND = {
+  variants: ["whistle", "pop", "crunch"],
+  maxFreq: 980,
+  minAttack: 0.026,
+  maxPeak: 0.034,
+  maxDuration: 0.22,
+};
 
 export class GameAudio {
   constructor() {
@@ -10,9 +18,11 @@ export class GameAudio {
     this.ambientGain = null;
     this.enabled = true;
     this.ambientOn = true;
-    this.volume = 0.55;
+    this.volume = 0.5;
     this.ambientNodes = [];
     this.lastRustle = 0;
+    this.lastScoreVariant = "";
+    this.lastScoreSpec = null;
   }
 
   async unlock() {
@@ -64,7 +74,7 @@ export class GameAudio {
     return buffer;
   }
 
-  playNoise({ duration, filterFreq, peak, type = "bandpass" }) {
+  playNoise({ duration, filterFreq, peak, type = "bandpass", attack = 0.02 }) {
     if (!this.ctx || !this.enabled) return;
     const now = this.ctx.currentTime;
     const src = this.ctx.createBufferSource();
@@ -72,9 +82,9 @@ export class GameAudio {
     const filter = this.ctx.createBiquadFilter();
     filter.type = type;
     filter.frequency.value = filterFreq;
-    filter.Q.value = 0.8;
+    filter.Q.value = 0.7;
     const gain = this.ctx.createGain();
-    this.env(gain, now, 0.01, duration * 0.3, duration * 0.7, peak);
+    this.env(gain, now, attack, duration * 0.28, duration * 0.7, peak);
     src.connect(filter);
     filter.connect(gain);
     gain.connect(this.master);
@@ -82,63 +92,135 @@ export class GameAudio {
     src.stop(now + duration + 0.05);
   }
 
-  playTone({ freq, duration, peak, type = "sine", slide = 0 }) {
+  playTone({ freq, duration, peak, type = "sine", slide = 0, attack = 0.028, delay = 0 }) {
     if (!this.ctx || !this.enabled) return;
-    const now = this.ctx.currentTime;
+    const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + duration);
     const gain = this.ctx.createGain();
-    this.env(gain, now, 0.012, duration * 0.25, duration * 0.7, peak);
+    this.env(gain, now, attack, duration * 0.22, duration * 0.72, peak);
     osc.connect(gain);
     gain.connect(this.master);
     osc.start(now);
-    osc.stop(now + duration + 0.02);
+    osc.stop(now + duration + 0.03);
   }
 
   rustle() {
     const now = performance.now();
     if (now - this.lastRustle < 180) return;
     this.lastRustle = now;
-    this.playNoise({ duration: 0.12, filterFreq: 900, peak: 0.045 });
+    this.playNoise({ duration: 0.12, filterFreq: 900, peak: 0.04, attack: 0.016 });
   }
 
   chirp() {
-    this.playTone({ freq: 2400, duration: 0.07, peak: 0.035, type: "triangle", slide: -400 });
+    this.playTone({ freq: 980, duration: 0.07, peak: 0.022, type: "sine", slide: -80, attack: 0.018 });
   }
 
   buzz() {
-    this.playTone({ freq: 180, duration: 0.09, peak: 0.03, type: "sawtooth", slide: 20 });
+    this.playTone({ freq: 180, duration: 0.09, peak: 0.024, type: "sine", slide: 12, attack: 0.02 });
   }
 
   flutter() {
-    this.playNoise({ duration: 0.1, filterFreq: 1400, peak: 0.03, type: "highpass" });
+    this.playNoise({ duration: 0.1, filterFreq: 900, peak: 0.022, type: "bandpass", attack: 0.018 });
   }
 
-  crunch() {
-    this.playNoise({ duration: 0.09, filterFreq: 1800, peak: 0.09, type: "highpass" });
-    this.playTone({ freq: 220, duration: 0.08, peak: 0.04, type: "square", slide: -80 });
+  nextScoreVariant() {
+    const variants = SCORE_SOUND.variants;
+    let variant = variants[Math.floor(Math.random() * variants.length)];
+    if (variant === this.lastScoreVariant) {
+      variant = variants[(variants.indexOf(variant) + 1 + Math.floor(Math.random() * 2)) % variants.length];
+    }
+    this.lastScoreVariant = variant;
+    return variant;
   }
 
-  squish() {
-    this.playNoise({ duration: 0.11, filterFreq: 500, peak: 0.08, type: "lowpass" });
-    this.playTone({ freq: 140, duration: 0.1, peak: 0.035, type: "sine", slide: -40 });
+  scoreSpec(variant = this.nextScoreVariant(), pitch = 0.94 + Math.random() * 0.12) {
+    if (variant === "whistle") {
+      return {
+        variant,
+        pitch,
+        notes: [
+          { freq: 520 * pitch, duration: 0.08, peak: 0.028, delay: 0 },
+          { freq: 660 * pitch, duration: 0.1, peak: 0.024, delay: 0.07 },
+        ],
+      };
+    }
+    if (variant === "pop") {
+      return {
+        variant,
+        pitch,
+        notes: [{ freq: 340 * pitch, duration: 0.09, peak: 0.03, delay: 0, slide: -36 }],
+      };
+    }
+    return {
+      variant: "crunch",
+      pitch,
+      noise: { duration: 0.08, filterFreq: 760 * pitch, peak: 0.03 },
+      notes: [{ freq: 230 * pitch, duration: 0.07, peak: 0.016, delay: 0 }],
+    };
   }
 
-  pop() {
-    this.playTone({ freq: 520, duration: 0.07, peak: 0.05, type: "sine", slide: -180 });
+  softWhistle(spec) {
+    for (const note of spec.notes) {
+      this.playTone({
+        freq: note.freq,
+        duration: note.duration,
+        peak: note.peak,
+        type: "sine",
+        attack: 0.03,
+        delay: note.delay,
+      });
+    }
+  }
+
+  softPop(spec) {
+    const note = spec.notes[0];
+    this.playTone({
+      freq: note.freq,
+      duration: note.duration,
+      peak: note.peak,
+      type: "sine",
+      slide: note.slide || 0,
+      attack: 0.028,
+    });
+  }
+
+  softCrunch(spec) {
+    this.playNoise({
+      duration: spec.noise.duration,
+      filterFreq: spec.noise.filterFreq,
+      peak: spec.noise.peak,
+      type: "bandpass",
+      attack: 0.026,
+    });
+    const note = spec.notes[0];
+    this.playTone({
+      freq: note.freq,
+      duration: note.duration,
+      peak: note.peak,
+      type: "sine",
+      attack: 0.026,
+    });
+  }
+
+  scoreSound() {
+    const spec = this.scoreSpec();
+    this.lastScoreSpec = spec;
+    if (spec.variant === "whistle") this.softWhistle(spec);
+    else if (spec.variant === "pop") this.softPop(spec);
+    else this.softCrunch(spec);
+    return spec;
+  }
+
+  catchSound() {
+    return this.scoreSound();
   }
 
   chime() {
-    this.playTone({ freq: 660, duration: 0.22, peak: 0.04, type: "sine" });
-    setTimeout(() => this.playTone({ freq: 880, duration: 0.26, peak: 0.03, type: "sine" }), 70);
-  }
-
-  catchSound(kind) {
-    if (kind === "squish") this.squish();
-    else if (kind === "pop") this.pop();
-    else this.crunch();
+    this.playTone({ freq: 494, duration: 0.16, peak: 0.024, type: "sine", attack: 0.034 });
+    this.playTone({ freq: 622, duration: 0.18, peak: 0.02, type: "sine", attack: 0.034, delay: 0.09 });
   }
 
   bugSound(kind) {

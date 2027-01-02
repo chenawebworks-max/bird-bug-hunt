@@ -43,6 +43,10 @@
             <button id="btn-setup-continue" type="submit">Continue</button>
           </div>
         </form>
+        <aside id="setup-safety" class="safety-tip" hidden>
+          <p>Safety: play with the device flat and unplugged, supervise short sessions, use a tempered-glass protector (no peeling film), and wipe the screen with plain water after. Not for large parrots that can crack glass.</p>
+          <button type="button" class="ghost safety-dismiss" data-safety-dismiss>Dismiss</button>
+        </aside>
       </div>
     </section>
 
@@ -64,10 +68,16 @@
             <button id="btn-custom" class="secondary">Custom</button>
             <button id="btn-profiles" class="ghost">Profiles</button>
             <button id="btn-stats" class="ghost">Stats</button>
+            <button id="btn-scoreboard" class="ghost">Scoreboard</button>
           </div>
           <div id="update-banner" class="update-banner"></div>
         </div>
         <p class="note">During play, hold a finger or mouse button still for 3 seconds to pause. Ordinary pecks and clicks never open menus.</p>
+        <aside id="home-safety" class="safety-tip" hidden>
+          <p>Safety: play with the device flat and unplugged, supervise short sessions, use a tempered-glass protector (no peeling film), and wipe the screen with plain water after. Not for large parrots that can crack glass.</p>
+          <button type="button" class="ghost safety-dismiss" data-safety-dismiss>Dismiss</button>
+        </aside>
+        <button type="button" id="btn-safety-show" class="ghost safety-show" hidden>Safety tip</button>
       </div>
     </section>
 
@@ -143,6 +153,19 @@
         <button class="ghost" data-back="home">Back</button>
       </div>
       <div id="stats-body"></div>
+    </section>
+
+    <section id="screen-scoreboard" class="screen">
+      <div class="topbar">
+        <h2>Scoreboard</h2>
+        <button class="ghost" data-back="home">Back</button>
+      </div>
+      <p class="note">Saved on this device. Days reset at local midnight. Weeks start on Monday.</p>
+      <div class="score-tabs" role="tablist">
+        <button type="button" id="tab-today" class="score-tab selected" data-score-tab="today">Today</button>
+        <button type="button" id="tab-week" class="score-tab" data-score-tab="week">This week</button>
+      </div>
+      <div id="scoreboard-body"></div>
     </section>
   </div>
 

@@ -1,4 +1,5 @@
 import { BUGS } from "./presets.js";
+import { pickHitBug } from "./hit.js";
 
 const TAU = Math.PI * 2;
 
@@ -164,20 +165,7 @@ export class BugField {
   }
 
   hitTest(x, y, settings) {
-    let best = null;
-    let bestDist = Infinity;
-    for (const bug of this.bugs) {
-      if (!bug.alive) continue;
-      const radius = (bug.def.size * settings.size * settings.hitScale) / 2;
-      const dx = x - bug.x;
-      const dy = y - bug.y;
-      const d = Math.hypot(dx, dy);
-      if (d <= radius && d < bestDist) {
-        best = bug;
-        bestDist = d;
-      }
-    }
-    return best;
+    return pickHitBug(this.bugs, x, y, settings);
   }
 
   catchBug(bug) {

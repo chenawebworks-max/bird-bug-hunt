@@ -1,4 +1,6 @@
 import { BACKGROUNDS } from "./presets.js";
+import { pickPlayBackground } from "./backgrounds.js";
+import { loadLastBackground, saveLastBackground } from "./storage.js";
 import { BugField } from "./bugs.js";
 
 const LONG_PRESS_MS = 3000;
@@ -21,6 +23,7 @@ export class Game {
     this.startedAt = 0;
     this.lastTs = 0;
     this.bg = null;
+    this.backgroundId = "leaves";
     this.pointers = new Map();
     this.hold = null;
     this.raf = 0;
@@ -77,6 +80,8 @@ export class Game {
       score: this.score,
       seconds: elapsed,
       birdId: this.settings?.birdId,
+      profileName: this.settings?.profileName || "",
+      backgroundId: this.backgroundId,
       endedAt: Date.now(),
     };
   }
@@ -91,7 +96,9 @@ export class Game {
   }
 
   async loadBackground() {
-    const key = this.settings.highContrast ? "contrast" : this.settings.background;
+    const key = pickPlayBackground(this.settings, loadLastBackground());
+    this.backgroundId = key;
+    if (key !== "contrast") saveLastBackground(key);
     const def = BACKGROUNDS[key] || BACKGROUNDS.leaves;
     this.bg = await new Promise((resolve) => {
       const img = new Image();
@@ -220,6 +227,9 @@ export class Game {
 
     if (this.settings.highContrast) {
       ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(0, 0, this.width, this.height);
+    } else {
+      ctx.fillStyle = "rgba(8, 12, 6, 0.2)";
       ctx.fillRect(0, 0, this.width, this.height);
     }
 

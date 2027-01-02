@@ -3,6 +3,8 @@ import {
   loadSettings,
   saveSettings,
   hasNamedProfile,
+  isSafetyDismissed,
+  setSafetyDismissed,
   loadProfiles,
   upsertProfile,
   deleteProfile,
@@ -12,12 +14,20 @@ import {
 import { GameAudio } from "./audio.js";
 import { Game } from "./game.js";
 import { checkForUpdate, startNativeInstall } from "./update.js";
+import {
+  lastWeekComparison,
+  loadScoreboard,
+  recordScoreboardSession,
+  summarizeDay,
+  summarizeWeek,
+} from "./scoreboard.js";
 
 const audio = new GameAudio();
 const canvas = document.getElementById("game-canvas");
 let settings = loadSettings();
 let pendingUpdate = null;
 let setupBirdId = settings.birdId || "gcc";
+let scoreTab = "today";
 
 const game = new Game({
   canvas,
@@ -53,6 +63,24 @@ function renderHome() {
   const bird = birdById(settings.birdId);
   $("home-profile").textContent = settings.profileName || bird.name;
   $("home-bird-note").textContent = `${bird.name}. ${bird.note}`;
+  renderSafety();
+}
+
+function renderSafety() {
+  const dismissed = isSafetyDismissed();
+  $("setup-safety").hidden = dismissed;
+  $("home-safety").hidden = dismissed;
+  $("btn-safety-show").hidden = !dismissed;
+}
+
+function dismissSafety() {
+  setSafetyDismissed(true);
+  renderSafety();
+}
+
+function showSafety() {
+  setSafetyDismissed(false);
+  renderSafety();
 }
 
 function renderSetupBirds() {
@@ -121,9 +149,10 @@ function renderCustom() {
 
   const bg = $("opt-bg");
   bg.innerHTML = Object.values(BACKGROUNDS)
+    .filter((b) => b.id !== "contrast")
     .map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`)
     .join("");
-  bg.value = settings.background;
+  bg.value = BACKGROUNDS[settings.background] ? settings.background : "random";
 
   const checks = $("bug-checks");
   checks.innerHTML = "";
@@ -195,6 +224,78 @@ function renderProfiles() {
   }
 }
 
+function formatPlayTime(seconds) {
+  const total = Math.max(0, Math.round(seconds || 0));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  if (!mins) return `${secs}s`;
+  return `${mins}m ${secs}s`;
+}
+
+function renderScoreRows(birds) {
+  if (!birds.length) {
+    return `<div class="panel"><p>No scored play yet for this period. A session counts after at least one catch.</p></div>`;
+  }
+  return `<div class="panel">${birds
+    .map(
+      (bird, index) => `
+      <div class="score-row">
+        <div><span class="score-rank">#${index + 1}</span> <strong>${escapeHtml(bird.name)}</strong></div>
+        <p class="note">${bird.catches} caught · best session ${bird.bestSession} · ${bird.sessions} session${bird.sessions === 1 ? "" : "s"} · ${formatPlayTime(bird.playSeconds)}</p>
+      </div>`,
+    )
+    .join("")}</div>`;
+}
+
+function renderWeekChart(byDay) {
+  const max = Math.max(1, ...byDay.map((day) => day.catches));
+  return `<div class="panel" style="margin-top:12px">
+    <h3>This week by day</h3>
+    <div class="week-chart">
+      ${byDay
+        .map((day) => {
+          const height = Math.max(4, Math.round((day.catches / max) * 88));
+          return `<div class="week-bar"><small>${day.catches}</small><span style="height:${height}px"></span><small>${day.label}</small></div>`;
+        })
+        .join("")}
+    </div>
+  </div>`;
+}
+
+function renderScoreboard() {
+  const board = loadScoreboard();
+  const body = $("scoreboard-body");
+  $("tab-today").classList.toggle("selected", scoreTab === "today");
+  $("tab-week").classList.toggle("selected", scoreTab === "week");
+  if (scoreTab === "week") {
+    const week = summarizeWeek(board);
+    const compare = lastWeekComparison(board);
+    const vs =
+      compare.delta === 0
+        ? "Same as last week."
+        : compare.delta > 0
+          ? `${compare.delta} more than last week.`
+          : `${Math.abs(compare.delta)} fewer than last week.`;
+    body.innerHTML = `
+      <div class="stat-card">
+        <h3>This week</h3>
+        <p>${week.totalCatches} caught. Last week: ${compare.lastWeek}. ${vs}</p>
+      </div>
+      <div style="margin-top:12px">${renderScoreRows(week.birds)}</div>
+      ${renderWeekChart(week.byDay)}
+    `;
+    return;
+  }
+  const today = summarizeDay(board);
+  body.innerHTML = `
+    <div class="stat-card">
+      <h3>Today</h3>
+      <p>${today.birds.reduce((sum, bird) => sum + bird.catches, 0)} caught across ${today.birds.length} bird${today.birds.length === 1 ? "" : "s"}.</p>
+    </div>
+    <div style="margin-top:12px">${renderScoreRows(today.birds)}</div>
+  `;
+}
+
 function renderStats() {
   const stats = loadStats();
   const body = $("stats-body");
@@ -219,12 +320,19 @@ function renderStats() {
           .slice(0, 8)
           .map(
             (s) =>
-              `<p>${escapeHtml(new Date(s.endedAt).toLocaleString())} · ${escapeHtml(birdById(s.birdId).name)} · ${s.catches} caught · ${s.seconds}s</p>`,
+              `<p>${escapeHtml(new Date(s.endedAt).toLocaleString())} · ${escapeHtml(s.profileName || birdById(s.birdId).name)} · ${s.catches} caught · ${s.seconds}s</p>`,
           )
           .join("") || "<p>Play a round to see stats here.</p>"
       }
     </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btn-stats-scoreboard" class="secondary">Open scoreboard</button>
+    </div>
   `;
+  $("btn-stats-scoreboard")?.addEventListener("click", () => {
+    renderScoreboard();
+    showScreen("scoreboard");
+  });
 }
 
 async function startPlay() {
@@ -233,9 +341,9 @@ async function startPlay() {
     return;
   }
   await audio.unlock();
-  document.body.classList.add("playing");
   $("pause-overlay").classList.remove("active");
   await game.start(settings);
+  document.body.classList.add("playing");
 }
 
 function showPause() {
@@ -251,6 +359,7 @@ function hidePause() {
 function endSession() {
   const session = game.stop();
   recordSession(session);
+  recordScoreboardSession(session);
   document.body.classList.remove("playing");
   $("pause-overlay").classList.remove("active");
   renderStats();
@@ -288,6 +397,10 @@ async function runUpdateCheck() {
 
 function bindUi() {
   $("setup-form").addEventListener("submit", finishSetup);
+  document.querySelectorAll("[data-safety-dismiss]").forEach((btn) => {
+    btn.addEventListener("click", dismissSafety);
+  });
+  $("btn-safety-show").addEventListener("click", showSafety);
   $("btn-play").addEventListener("click", startPlay);
   $("btn-birds").addEventListener("click", () => {
     renderBirds();
@@ -304,6 +417,16 @@ function bindUi() {
   $("btn-stats").addEventListener("click", () => {
     renderStats();
     showScreen("stats");
+  });
+  $("btn-scoreboard").addEventListener("click", () => {
+    renderScoreboard();
+    showScreen("scoreboard");
+  });
+  document.querySelectorAll("[data-score-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scoreTab = btn.dataset.scoreTab;
+      renderScoreboard();
+    });
   });
   document.querySelectorAll("[data-back]").forEach((btn) => {
     btn.addEventListener("click", () => showScreen(btn.dataset.back));
@@ -341,6 +464,7 @@ function bindUi() {
   $("btn-pause-custom").addEventListener("click", () => {
     const session = game.stop();
     recordSession(session);
+    recordScoreboardSession(session);
     document.body.classList.remove("playing");
     $("pause-overlay").classList.remove("active");
     renderCustom();
@@ -359,6 +483,7 @@ function bindUi() {
 async function boot() {
   bindUi();
   renderSetupBirds();
+  renderSafety();
   if (hasNamedProfile()) {
     settings = loadSettings();
     renderHome();
@@ -371,7 +496,21 @@ async function boot() {
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
-  window.birdHuntDebug = { runUpdateCheck, getSettings: () => settings };
+  window.birdHuntDebug = {
+    runUpdateCheck,
+    getSettings: () => settings,
+    getGame: () => game,
+    getScoreboard: () => loadScoreboard(),
+    hitTest: (x, y) => game.field.hitTest(x, y, game.settings || settings),
+    getBugs: () =>
+      game.field.bugs.map((bug) => ({
+        id: bug.id,
+        x: bug.x,
+        y: bug.y,
+        alive: bug.alive,
+        size: bug.def.size,
+      })),
+  };
   runUpdateCheck();
 }
 
