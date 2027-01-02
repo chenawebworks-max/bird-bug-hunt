@@ -126,6 +126,26 @@ button:disabled { opacity: 0.5; }
 }
 .bird-card small { display: block; color: var(--muted); margin-top: 6px; font-weight: 400; }
 
+.setup-birds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.setup-birds button {
+  background: var(--card);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+.setup-birds button.selected {
+  outline: 3px solid var(--accent);
+}
+.setup-error {
+  color: #f0b7a4;
+  margin: 10px 0 0;
+}
+
 label.field {
   display: grid;
   gap: 6px;
@@ -140,6 +160,11 @@ input[type="range"], select, input[type="text"] {
   background: #1c2418;
   color: var(--ink);
   font-size: 1rem;
+}
+input[type="text"] {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
 }
 .checks {
   display: grid;
@@ -185,3 +210,79 @@ input[type="range"], select, input[type="text"] {
   background: #3d4a28;
 }
 .update-banner.show { display: block; }
+
+.safety-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: rgba(18, 24, 14, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.safety-tip[hidden],
+.safety-show[hidden] { display: none; }
+.safety-tip p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.safety-dismiss {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+.safety-show {
+  justify-self: start;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.score-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.score-tab {
+  background: #3a4730;
+  color: var(--ink);
+}
+.score-tab.selected {
+  background: var(--accent);
+  color: #241a08;
+}
+.score-row {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.score-row:last-child { border-bottom: 0; }
+.score-rank {
+  color: var(--accent);
+  font-weight: 700;
+}
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  min-height: 120px;
+  margin-top: 10px;
+}
+.week-bar {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.week-bar span {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  background: var(--accent);
+  border-radius: 8px 8px 3px 3px;
+  min-height: 4px;
+}
+.week-bar small { color: var(--muted); font-size: 0.78rem; }

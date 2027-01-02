@@ -1,5 +1,5 @@
-export const APP_VERSION = "1.0.0";
-export const APP_VERSION_CODE = 1;
+export const APP_VERSION = "1.1.0";
+export const APP_VERSION_CODE = 2;
 export const GITHUB_REPO = "chenawebworks-max/bird-bug-hunt";
 
 export const BUGS = {
@@ -182,14 +182,20 @@ export const BUGS = {
 };
 
 export const BACKGROUNDS = {
-  leaves: { id: "leaves", name: "Leaves", file: "assets/backgrounds/leaves.jpg" },
-  grass: { id: "grass", name: "Grass", file: "assets/backgrounds/grass.jpg" },
-  dirt: { id: "dirt", name: "Dirt", file: "assets/backgrounds/dirt.jpg" },
-  bark: { id: "bark", name: "Bark", file: "assets/backgrounds/bark.jpg" },
+  random: { id: "random", name: "Random (changes each session)" },
+  leaves: { id: "leaves", name: "Leafy foliage", file: "assets/backgrounds/leaves.jpg" },
+  forest: { id: "forest", name: "Forest floor", file: "assets/backgrounds/forest.jpg" },
+  bark: { id: "bark", name: "Tree bark", file: "assets/backgrounds/bark.jpg" },
+  meadow: { id: "meadow", name: "Grass / meadow", file: "assets/backgrounds/meadow.jpg" },
+  grass: { id: "grass", name: "Muted grass", file: "assets/backgrounds/grass.jpg" },
+  dirt: { id: "dirt", name: "Garden soil", file: "assets/backgrounds/dirt.jpg" },
+  moss: { id: "moss", name: "Mossy log", file: "assets/backgrounds/moss.jpg" },
   sand: { id: "sand", name: "Sand", file: "assets/backgrounds/sand.jpg" },
   dark: { id: "dark", name: "Dark forest floor", file: "assets/backgrounds/dark.jpg" },
   contrast: { id: "contrast", name: "High contrast gravel", file: "assets/backgrounds/contrast.jpg" },
 };
+
+export const PLAY_BACKGROUNDS = ["leaves", "forest", "bark", "meadow", "dirt", "moss"];
 
 export const BIRDS = [
   {
@@ -336,13 +342,13 @@ export const BIRDS = [
 
 export const DEFAULT_SETTINGS = {
   birdId: "gcc",
-  profileName: "Milly",
+  profileName: "",
   bugs: [...BIRDS[0].bugs],
   count: 7,
   speed: 1,
   size: 1.05,
-  background: "leaves",
-  volume: 0.55,
+  background: "random",
+  volume: 0.5,
   soundOn: true,
   ambientOn: true,
   vibration: true,
@@ -363,7 +369,7 @@ export function settingsFromBird(birdId, previous = {}) {
     ...previous,
     birdId: bird.id,
     bugs: [...bird.bugs],
-    background: bird.background,
+    background: previous.background || DEFAULT_SETTINGS.background,
     count: bird.count,
     speed: bird.speed,
     size: bird.size,

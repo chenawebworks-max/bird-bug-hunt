@@ -2,51 +2,85 @@
 
 A foraging game for pet birds. Creepy crawlies crawl, hop, and flutter across a photo-real ground. The bird pecks them for points. There is no lose state.
 
-Built for Justin Powell in Fairbanks, Alaska, and his green-cheeked conure **Milly**. Default profile: Milly, green-cheeked conure preset.
+On first launch, the owner enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles.
 
-- Latest release: https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest
-- Direct APK (after v1.0.0 is published): https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.0.0/bird-bug-hunt-1.0.0.apk
+- Latest Android release: https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest
+- Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.0/bird-bug-hunt-1.1.0.apk
 
 No ads. No tracking. No review nags.
 
 ## Screenshots
 
-| Home | Bird presets |
+| First launch | Home |
 | --- | --- |
-| ![Home menu](docs/screenshots/home.png) | ![Bird presets](docs/screenshots/birds.png) |
+| ![Bird name prompt](docs/screenshots/setup.png) | ![Home menu](docs/screenshots/home.png) |
+
+| Bird presets | Custom options |
+| --- | --- |
+| ![Bird presets](docs/screenshots/birds.png) | ![Custom options](docs/screenshots/custom.png) |
 
 | Conure play | Chicken play |
 | --- | --- |
 | ![Green-cheeked conure gameplay](docs/screenshots/gameplay.png) | ![Chicken gameplay](docs/screenshots/chicken-gameplay.png) |
 
-| Custom options | Long-press pause |
-| --- | --- |
-| ![Custom options](docs/screenshots/custom.png) | ![Pause overlay](docs/screenshots/pause.png) |
+| Long-press pause |
+| --- |
+| ![Pause overlay](docs/screenshots/pause.png) |
 
 ## Features
 
 - Realistic bug photos: mealworms, superworms, waxworms, grubs, caterpillars, earthworms, crickets, grasshoppers, beetles, Dubia roaches, spiders, moths, fruit flies, aphids, ants, termites
 - Lifelike motion at 60fps: crawl, inch, wiggle, hop, dart, flutter
-- Generous multi-touch hit areas for beaks and feet
+- Generous multi-touch hit areas for beaks and feet, extended above each bug, plus mouse play in a browser
 - Score only. New bugs keep spawning
-- Soft generated sounds: rustle, chirp, buzz, crunch, squish, pop, reward chime, optional nature bed
+- Soft generated score sounds: a gentle two-note whistle, a soft pop, or a quiet crunch, varied slightly each catch
 - Bird presets based on wild foraging and common feeder insects
 - Custom bugs, count, speed, size, background, volume, timer, vibration, colorblind outlines, high-contrast ground
-- Saved profiles such as Milly
+- Random play backgrounds by default, or lock a favorite: leafy foliage, forest floor, tree bark, meadow, garden soil, mossy log
+- First-launch bird name prompt and saved profiles
+- Short dismissible safety tip on first launch and the menu
 - Optional session stats: taps, catches, length
-- 3-second long press with a progress ring to pause. Ordinary pecks never open menus
+- On-device scoreboard with Today and This week tabs, ranked by bird profile
+- 3-second long press with a progress ring to pause. Ordinary pecks and clicks never open menus
 - Android immersive fullscreen and keep-awake during play
 - Automatic update check against GitHub Releases
-- Bonus web / PWA build in `web/`
+- Browser / PWA build in `web/`
+
+## Play in a browser
+
+The web version is a static site. It needs no app server. Host the files from the `web-dist` branch at a subpath such as `https://chenawebworks.com/bird-bug-hunt/`. Asset paths, the service worker scope, and saved data all work from that folder. Profiles, stats, and the scoreboard stay in that browser’s localStorage.
+
+The host should send `/bird-bug-hunt` to `/bird-bug-hunt/`. The page also adds the trailing slash if it is missing.
+
+`web-dist` is updated from `main`. The root of that branch is the site: `index.html`, scripts, images, and `version.json` with the app version and commit.
+
+Serve the source folder locally:
+
+```bash
+cd web
+python3 -m http.server 8765
+```
+
+Then open `http://127.0.0.1:8765`.
+
+Build and test the static site, including a `/bird-bug-hunt/` subpath:
+
+```bash
+node scripts/test_game.mjs
+node scripts/build_web.mjs
+node scripts/test_web_subpath.mjs
+```
 
 ## Install on Android
 
 1. Download the APK from [Releases](https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest).
 2. Open the file and allow installs from that source if Android asks.
 3. Launch **Bird Bug Hunt**.
-4. Pick the bird, tap **Play**, and hand the phone or tablet to the bird.
+4. Enter the bird’s name, optionally pick a bird type, tap **Play**, and hand the phone or tablet to the bird.
 
 On first update, Android may ask you to allow this app to install packages. That permission is only used for GitHub APK updates.
+
+Installed copies of 1.0.0 check GitHub Releases on launch and can install 1.1.0 over the old app when the new APK is signed with the same key.
 
 ### Screen pinning (extra lock)
 
@@ -62,9 +96,9 @@ Turn on screen pinning in **Settings → Security → Screen pinning** (or **Set
 
 ## How to play
 
-- Human: choose a bird or custom options, then Play.
+- Human: enter the bird’s name, read the short safety tip, choose a bird or custom options, then Play.
 - Bird: peck the bugs. Misses do nothing. Catches add points.
-- Human pause: hold one finger still for about 3 seconds until the gold ring fills.
+- Human pause: hold one finger, or the mouse button, still for about 3 seconds until the gold ring fills.
 - From pause: keep playing, change options, or end the session.
 
 ## Bird presets
@@ -92,7 +126,7 @@ These are foraging presets for a game, not a feeding plan. Insects should stay t
 
 - Which bugs appear
 - Bug count, speed, and size
-- Background: leaves, grass, dirt, bark, sand, dark forest floor, high-contrast gravel
+- Background: Random (default) or a locked favorite such as leafy foliage, forest floor, tree bark, meadow, garden soil, or mossy log
 - Sound on/off, volume, soft nature bed
 - Vibration
 - Session timer
@@ -101,13 +135,17 @@ These are foraging presets for a game, not a feeding plan. Insects should stay t
 
 Settings stay on the device.
 
+## Scoreboard
+
+Open **Scoreboard** from the menu or from Stats. **Today** and **This week** list each bird profile with bugs caught, best session, session count, and play time. Several birds are ranked by catches. Days reset at local midnight. Weeks start on Monday, using the device clock. History is kept for at least 8 weeks so this week can be compared with last week and shown as a small bar chart by day. A session is recorded only after at least one catch. There are no accounts and no server.
+
 ## Automatic upgrades
 
-On launch, the app asks GitHub for the latest release of this repo. If that tag is newer than the installed `versionName`, it downloads the APK and opens the Android installer.
+On launch, the Android app asks GitHub for the latest release of this repo. If that tag is newer than the installed `versionName`, it downloads the APK and opens the Android installer.
 
 `versionCode` and `versionName` live in `android/app/build.gradle`.
 
-GitHub Actions builds a signed APK when a tag like `v1.0.1` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
+GitHub Actions builds a signed APK when a tag like `v1.1.0` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
 
 ### Signing secrets
 

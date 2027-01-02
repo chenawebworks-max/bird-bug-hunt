@@ -3,6 +3,8 @@ import { DEFAULT_SETTINGS } from "./presets.js";
 const SETTINGS_KEY = "bird-bug-hunt-settings";
 const PROFILES_KEY = "bird-bug-hunt-profiles";
 const STATS_KEY = "bird-bug-hunt-stats";
+const SAFETY_KEY = "bird-bug-hunt-safety-dismissed";
+const LAST_BG_KEY = "bird-bug-hunt-last-background";
 
 function read(key, fallback) {
   try {
@@ -19,6 +21,12 @@ function write(key, value) {
 
 export function loadSettings() {
   return { ...DEFAULT_SETTINGS, ...read(SETTINGS_KEY, {}) };
+}
+
+export function hasNamedProfile() {
+  const saved = read(SETTINGS_KEY, null);
+  if (!saved || typeof saved !== "object") return false;
+  return Boolean(String(saved.profileName || "").trim());
 }
 
 export function saveSettings(settings) {
@@ -58,7 +66,25 @@ export function loadStats() {
   });
 }
 
+export function isSafetyDismissed() {
+  return read(SAFETY_KEY, false) === true;
+}
+
+export function setSafetyDismissed(dismissed) {
+  write(SAFETY_KEY, Boolean(dismissed));
+}
+
+export function loadLastBackground() {
+  const value = read(LAST_BG_KEY, "");
+  return typeof value === "string" ? value : "";
+}
+
+export function saveLastBackground(id) {
+  write(LAST_BG_KEY, String(id || ""));
+}
+
 export function recordSession(session) {
+  if (!session || !(session.catches >= 1)) return loadStats();
   const stats = loadStats();
   stats.sessions.unshift(session);
   stats.sessions = stats.sessions.slice(0, 30);

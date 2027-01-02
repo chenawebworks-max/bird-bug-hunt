@@ -1,4 +1,4 @@
-const CACHE = "bird-bug-hunt-v1";
+const CACHE = "bird-bug-hunt-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,9 +6,12 @@ const ASSETS = [
   "./js/main.js",
   "./js/game.js",
   "./js/bugs.js",
+  "./js/hit.js",
   "./js/audio.js",
   "./js/presets.js",
   "./js/storage.js",
+  "./js/backgrounds.js",
+  "./js/scoreboard.js",
   "./js/update.js",
   "./manifest.webmanifest",
 ];
