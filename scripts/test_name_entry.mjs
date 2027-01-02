@@ -67,6 +67,7 @@ try {
   await withPage(async (page) => {
     assert.equal(await page.locator("#screen-setup.active").count(), 1, "fresh install shows the name screen");
     assert.equal(await page.locator("#game-canvas").evaluate((el) => getComputedStyle(el).display), "none");
+    assert.equal(await page.locator("#app").evaluate((el) => el.scrollTop), 0, "name screen should start at the top");
 
     await tap(page, "#setup-name");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "setup-name");

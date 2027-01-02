@@ -52,6 +52,7 @@ function escapeHtml(value) {
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
   $(`screen-${name}`).classList.add("active");
+  $("app").scrollTop = 0;
 }
 
 function persist() {
@@ -521,8 +522,6 @@ async function boot() {
     showScreen("home");
   } else {
     showScreen("setup");
-    $("setup-name").focus();
-    keepFieldVisible($("setup-name"));
   }
   await game.prepare();
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {
