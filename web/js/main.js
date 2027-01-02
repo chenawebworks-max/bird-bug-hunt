@@ -132,6 +132,36 @@ function renderBirds() {
   }
 }
 
+function backgroundChoices() {
+  return Object.values(BACKGROUNDS).filter((background) => background.id !== "contrast");
+}
+
+function renderBackgroundPicker() {
+  const picker = $("bg-picker");
+  const current = BACKGROUNDS[settings.background] && settings.background !== "contrast" ? settings.background : "random";
+  picker.innerHTML = "";
+  for (const background of backgroundChoices()) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `bg-choice${background.id === current ? " selected" : ""}`;
+    btn.dataset.background = background.id;
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", background.id === current ? "true" : "false");
+    const thumb = document.createElement("span");
+    thumb.className = background.id === "random" ? "bg-thumb random" : "bg-thumb";
+    if (background.file) thumb.style.backgroundImage = `url("${background.file}")`;
+    const label = document.createElement("span");
+    label.textContent = background.id === "random" ? "Random" : background.name;
+    btn.append(thumb, label);
+    btn.addEventListener("click", () => {
+      settings.background = background.id;
+      persist();
+      renderBackgroundPicker();
+    });
+    picker.appendChild(btn);
+  }
+}
+
 function renderCustom() {
   $("opt-profile").value = settings.profileName || "";
   $("opt-count").value = settings.count;
@@ -150,12 +180,7 @@ function renderCustom() {
   $("opt-size-val").textContent = Number(settings.size).toFixed(2);
   $("opt-vol-val").textContent = Math.round(settings.volume * 100) + "%";
 
-  const bg = $("opt-bg");
-  bg.innerHTML = Object.values(BACKGROUNDS)
-    .filter((b) => b.id !== "contrast")
-    .map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`)
-    .join("");
-  bg.value = BACKGROUNDS[settings.background] ? settings.background : "random";
+  renderBackgroundPicker();
 
   const checks = $("bug-checks");
   checks.innerHTML = "";
@@ -185,7 +210,6 @@ function readCustomForm() {
   settings.size = Number($("opt-size").value);
   settings.volume = Number($("opt-vol").value);
   settings.sessionMinutes = Number($("opt-timer").value);
-  settings.background = $("opt-bg").value;
   settings.soundOn = $("opt-sound").checked;
   settings.ambientOn = $("opt-ambient").checked;
   settings.vibration = $("opt-vibrate").checked;
@@ -381,8 +405,8 @@ async function runUpdateCheck() {
     if (window.BirdHuntNative && result.newer) {
       pendingUpdate = result;
       banner.classList.add("show");
-      banner.innerHTML = `Version ${escapeHtml(result.latest)} is ready. Current version is ${escapeHtml(result.current)}.`;
-      $("update-copy").textContent = `Bird Bug Hunt ${result.latest} is available. This device has ${result.current}.`;
+      banner.innerHTML = `Update available: ${escapeHtml(result.latest)}. This device has ${escapeHtml(result.current)}.`;
+      $("update-copy").textContent = `Bird Bug Hunt ${result.latest} is available. This device has ${result.current}. Tap Install update to download it.`;
       $("update-overlay").classList.add("active");
     } else if (result.unpublished) {
       banner.classList.add("show");
@@ -550,6 +574,9 @@ async function boot() {
       })),
   };
   runUpdateCheck();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") runUpdateCheck();
+  });
 }
 
 boot();

@@ -6,6 +6,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 
 const { hitShape, pointInHitArea, pickHitBug, HIT_SPRITE_SCALE, MIN_HIT_DIAMETER } = await load("web/js/hit.js");
+const { isNewer } = await load("web/js/update.js");
 const { pickPlayBackground, playBackgroundIds } = await load("web/js/backgrounds.js");
 const { SCORE_SOUND } = await load("web/js/audio.js");
 const {
@@ -130,5 +131,10 @@ function bug(id, x, y, size = 100) {
   assert.equal(pruned.days[localDayKey(old)], undefined, "history older than 8 weeks is dropped");
   assert.ok(HISTORY_WEEKS >= 8);
 }
+
+assert.equal(isNewer("1.1.2", "1.1.0"), true, "1.1.0 should see 1.1.2 as newer");
+assert.equal(isNewer("1.1.2", "1.1.1"), true, "1.1.1 should see 1.1.2 as newer");
+assert.equal(isNewer("1.1.1", "1.1.2"), false);
+assert.equal(isNewer("1.1.2", "1.1.2"), false);
 
 console.log("All game logic tests passed.");

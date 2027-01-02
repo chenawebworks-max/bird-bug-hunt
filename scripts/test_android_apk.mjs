@@ -24,6 +24,10 @@ const html = unzipText("assets/www/index.html");
 assert.match(html, /id="setup-name"/);
 assert.match(html, /What is your bird/);
 assert.match(html, /id="btn-setup-continue"/);
+assert.match(html, /id="btn-intro-start"/);
+assert.match(html, /id="bg-picker"/);
+assert.match(html, /Tap to start/);
+assert.match(html, /Peck the crawlies\. No losing, just hunting\./);
 
 const css = unzipText("assets/www/css/styles.css");
 assert.doesNotMatch(css, /html,\s*body\s*\{[^}]*touch-action:\s*none/s);
@@ -51,8 +55,8 @@ for (const aapt of aaptCandidates) {
   }
 }
 assert.ok(badging, "aapt dump badging failed");
-assert.match(badging, /versionCode='3'/);
-assert.match(badging, /versionName='1.1.1'/);
+assert.match(badging, /versionCode='4'/);
+assert.match(badging, /versionName='1.1.2'/);
 
 let manifest = "";
 for (const aapt of aaptCandidates) {
@@ -66,4 +70,4 @@ for (const aapt of aaptCandidates) {
 assert.match(manifest, /windowSoftInputMode/);
 assert.match(manifest, /0x12/, "windowSoftInputMode should be adjustResize|stateHidden");
 
-console.log(`APK bundles the name screen and 1.1.1 input config: ${apk}`);
+console.log(`APK bundles the title screen and 1.1.2 input config: ${apk}`);
