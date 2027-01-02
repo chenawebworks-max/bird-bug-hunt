@@ -14,6 +14,7 @@ import {
 import { GameAudio } from "./audio.js";
 import { Game } from "./game.js";
 import { checkForUpdate, startNativeInstall } from "./update.js";
+import { playIntro } from "./intro.js";
 import {
   lastWeekComparison,
   loadScoreboard,
@@ -52,6 +53,7 @@ function escapeHtml(value) {
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
   $(`screen-${name}`).classList.add("active");
+  $("app").scrollTop = 0;
 }
 
 function persist() {
@@ -142,6 +144,7 @@ function renderCustom() {
   $("opt-vibrate").checked = settings.vibration;
   $("opt-colorblind").checked = settings.colorblind;
   $("opt-contrast").checked = settings.highContrast;
+  $("opt-intro").checked = settings.introOn !== false;
   $("opt-count-val").textContent = settings.count;
   $("opt-speed-val").textContent = Number(settings.speed).toFixed(2);
   $("opt-size-val").textContent = Number(settings.size).toFixed(2);
@@ -188,6 +191,7 @@ function readCustomForm() {
   settings.vibration = $("opt-vibrate").checked;
   settings.colorblind = $("opt-colorblind").checked;
   settings.highContrast = $("opt-contrast").checked;
+  settings.introOn = $("opt-intro").checked;
 }
 
 function renderProfiles() {
@@ -395,8 +399,38 @@ async function runUpdateCheck() {
   }
 }
 
+function keepFieldVisible(el) {
+  if (!el || typeof el.scrollIntoView !== "function") return;
+  el.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
+function bindKeyboardAvoidance() {
+  document.querySelectorAll("input[type='text']").forEach((el) => {
+    el.addEventListener("focus", () => {
+      keepFieldVisible(el);
+      setTimeout(() => keepFieldVisible(el), 280);
+    });
+  });
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const sync = () => {
+    const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    document.documentElement.style.setProperty("--keyboard-inset", `${Math.round(inset)}px`);
+    const active = document.activeElement;
+    if (active && active.matches("input, select, textarea")) keepFieldVisible(active);
+  };
+  viewport.addEventListener("resize", sync);
+  viewport.addEventListener("scroll", sync);
+}
+
 function bindUi() {
   $("setup-form").addEventListener("submit", finishSetup);
+  $("setup-name").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finishSetup(event);
+    }
+  });
   document.querySelectorAll("[data-safety-dismiss]").forEach((btn) => {
     btn.addEventListener("click", dismissSafety);
   });
@@ -482,15 +516,17 @@ function bindUi() {
 
 async function boot() {
   bindUi();
+  bindKeyboardAvoidance();
   renderSetupBirds();
   renderSafety();
+  settings = loadSettings();
+  await playIntro({ enabled: settings.introOn !== false });
   if (hasNamedProfile()) {
     settings = loadSettings();
     renderHome();
     showScreen("home");
   } else {
     showScreen("setup");
-    $("setup-name").focus();
   }
   await game.prepare();
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {

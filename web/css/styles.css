@@ -17,10 +17,35 @@ html, body {
   color: var(--ink);
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
   overflow: hidden;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  background: #10160e;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+.intro.active { display: block; }
+.intro.fading { opacity: 0; }
+.intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #10160e;
+}
+#btn-intro-skip {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 41;
+  padding: 10px 14px;
+  font-size: 1rem;
+}
+body.intro-playing #app,
+body.intro-playing #game-canvas { visibility: hidden; }
 
 #game-canvas {
   position: fixed;
@@ -29,15 +54,23 @@ html, body {
   height: 100%;
   display: none;
   background: #1a2214;
+  touch-action: none;
 }
 
+body.playing {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 body.playing #game-canvas { display: block; }
 body.playing #app { display: none; }
 
 #app {
   height: 100%;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+  padding-bottom: var(--keyboard-inset, 0px);
   background:
     linear-gradient(180deg, rgba(12,16,10,0.55), rgba(12,16,10,0.82)),
     url("../assets/backgrounds/leaves.jpg") center/cover;
@@ -161,10 +194,12 @@ input[type="range"], select, input[type="text"] {
   color: var(--ink);
   font-size: 1rem;
 }
-input[type="text"] {
+input[type="text"], select {
   user-select: text;
   -webkit-user-select: text;
   touch-action: manipulation;
+  font-size: 16px;
+  scroll-margin: 24px 0 96px;
 }
 .checks {
   display: grid;

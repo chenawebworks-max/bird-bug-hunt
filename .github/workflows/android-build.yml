@@ -30,6 +30,14 @@ jobs:
           node scripts/build_web.mjs
           node scripts/test_web_subpath.mjs
 
+      - name: Install Playwright
+        run: |
+          npm install
+          npx playwright install --with-deps chrome
+
+      - name: Test bird name entry with touch
+        run: node scripts/test_name_entry.mjs
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -49,6 +57,13 @@ jobs:
         working-directory: android
         run: chmod +x gradlew
 
+      - name: Run WebView input unit tests
+        working-directory: android
+        run: ./gradlew testReleaseUnitTest --no-daemon
+
       - name: Assemble release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Check APK bundles the name screen
+        run: node scripts/test_android_apk.mjs

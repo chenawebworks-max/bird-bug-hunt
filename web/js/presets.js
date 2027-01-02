@@ -1,5 +1,5 @@
-export const APP_VERSION = "1.1.0";
-export const APP_VERSION_CODE = 2;
+export const APP_VERSION = "1.1.1";
+export const APP_VERSION_CODE = 3;
 export const GITHUB_REPO = "chenawebworks-max/bird-bug-hunt";
 
 export const BUGS = {
@@ -355,6 +355,7 @@ export const DEFAULT_SETTINGS = {
   sessionMinutes: 0,
   colorblind: false,
   highContrast: false,
+  introOn: true,
   hitScale: 2.15,
 };
 

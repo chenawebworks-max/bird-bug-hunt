@@ -27,6 +27,10 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div id="intro" class="intro" hidden>
+    <video id="intro-video" playsinline muted autoplay preload="auto"></video>
+    <button type="button" id="btn-intro-skip">Skip</button>
+  </div>
   <canvas id="game-canvas"></canvas>
   <div id="app">
     <section id="screen-setup" class="screen active">
@@ -42,14 +46,14 @@
           <h2>What is your bird’s name?</h2>
           <p class="note">This name appears on the menu and in saved profiles. You can change it later.</p>
           <label class="field">Bird name
-            <input id="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name" />
+            <input id="setup-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" inputmode="text" placeholder="Enter a name" />
           </label>
-          <p class="note">Bird type is optional. You can change it later.</p>
-          <div id="setup-birds" class="setup-birds"></div>
           <p id="setup-error" class="setup-error" hidden>Enter a bird name to continue.</p>
           <div class="row" style="margin-top:14px">
             <button id="btn-setup-continue" type="submit">Continue</button>
           </div>
+          <p class="note">Bird type is optional. You can change it later.</p>
+          <div id="setup-birds" class="setup-birds"></div>
         </form>
         <aside id="setup-safety" class="safety-tip" hidden>
           <p>Safety: play with the device flat and unplugged, supervise short sessions, use a tempered-glass protector (no peeling film), and wipe the screen with plain water after. Not for large parrots that can crack glass.</p>
@@ -105,7 +109,7 @@
       </div>
       <div class="panel">
         <label class="field">Profile name
-          <input id="opt-profile" type="text" maxlength="24" />
+          <input id="opt-profile" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" />
         </label>
         <h3>Bugs on screen</h3>
         <div id="bug-checks" class="checks"></div>
@@ -139,6 +143,7 @@
           <label class="check"><input id="opt-vibrate" type="checkbox" /> Vibration</label>
           <label class="check"><input id="opt-colorblind" type="checkbox" /> Colorblind outlines</label>
           <label class="check"><input id="opt-contrast" type="checkbox" /> High-contrast ground</label>
+          <label class="check"><input id="opt-intro" type="checkbox" /> Show intro on launch</label>
         </div>
         <div class="row" style="margin-top:16px">
           <button id="btn-save-custom">Save and play</button>

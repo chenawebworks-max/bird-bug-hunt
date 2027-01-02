@@ -30,6 +30,14 @@ jobs:
       - name: Test subpath hosting
         run: node scripts/test_web_subpath.mjs
 
+      - name: Install Playwright
+        run: |
+          npm install
+          npx playwright install --with-deps chrome
+
+      - name: Test bird name entry with touch
+        run: node scripts/test_name_entry.mjs
+
       - name: Publish web-dist
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

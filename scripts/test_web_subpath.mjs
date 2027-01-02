@@ -112,6 +112,11 @@ try {
     `${prefix}/assets/backgrounds/leaves.jpg`,
     `${prefix}/assets/backgrounds/forest.jpg`,
     `${prefix}/assets/backgrounds/moss.jpg`,
+    `${prefix}/assets/intro/intro-landscape.mp4`,
+    `${prefix}/assets/intro/intro-portrait.mp4`,
+    `${prefix}/assets/intro/poster-landscape.jpg`,
+    `${prefix}/assets/intro/poster-portrait.jpg`,
+    `${prefix}/js/intro.js`,
   ];
   for (const urlPath of needed) {
     const got = await get(urlPath);

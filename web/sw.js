@@ -1,4 +1,4 @@
-const CACHE = "bird-bug-hunt-v5";
+const CACHE = "bird-bug-hunt-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,12 @@ const ASSETS = [
   "./js/backgrounds.js",
   "./js/scoreboard.js",
   "./js/update.js",
+  "./js/intro.js",
   "./manifest.webmanifest",
+  "./assets/intro/intro-landscape.mp4",
+  "./assets/intro/intro-portrait.mp4",
+  "./assets/intro/poster-landscape.jpg",
+  "./assets/intro/poster-portrait.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,13 +33,29 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function isIntroAsset(request) {
+  return /\/assets\/intro\//.test(new URL(request.url).pathname);
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (isIntroAsset(event.request)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        return res;
+      })),
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-      return res;
-    }).catch(() => cached)),
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request)),
   );
 });
