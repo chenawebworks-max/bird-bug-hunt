@@ -1,0 +1,47 @@
+name: Web dist
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run game logic tests
+        run: node scripts/test_game.mjs
+
+      - name: Build static web app
+        run: node scripts/build_web.mjs
+
+      - name: Test subpath hosting
+        run: node scripts/test_web_subpath.mjs
+
+      - name: Publish web-dist
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/web-dist
+          cp -a dist /tmp/web-dist
+          git checkout --orphan web-dist
+          git rm -rf .
+          git clean -fdx
+          cp -a /tmp/web-dist/. .
+          git add -A
+          git commit -m "Publish static web build ${GITHUB_SHA}"
+          git push --force origin web-dist

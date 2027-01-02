@@ -48,7 +48,13 @@ No ads. No tracking. No review nags.
 
 ## Play in a browser
 
-Open the published web version, or serve the `web/` folder locally. The same game runs on phones, tablets, and desktop browsers. Profiles stay in that browser’s localStorage.
+The web version is a static site. It needs no app server. Host the files from the `web-dist` branch at a subpath such as `https://chenawebworks.com/bird-bug-hunt/`. Asset paths, the service worker scope, and saved data all work from that folder. Profiles, stats, and the scoreboard stay in that browser’s localStorage.
+
+The host should send `/bird-bug-hunt` to `/bird-bug-hunt/`. The page also adds the trailing slash if it is missing.
+
+`web-dist` is updated from `main`. The root of that branch is the site: `index.html`, scripts, images, and `version.json` with the app version and commit.
+
+Serve the source folder locally:
 
 ```bash
 cd web
@@ -57,10 +63,12 @@ python3 -m http.server 8765
 
 Then open `http://127.0.0.1:8765`.
 
-Game logic tests:
+Build and test the static site, including a `/bird-bug-hunt/` subpath:
 
 ```bash
 node scripts/test_game.mjs
+node scripts/build_web.mjs
+node scripts/test_web_subpath.mjs
 ```
 
 ## Install on Android

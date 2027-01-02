@@ -1,7 +1,8 @@
 {
   "name": "Bird Bug Hunt",
   "short_name": "Bug Hunt",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#1b2416",

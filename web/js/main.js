@@ -494,7 +494,9 @@ async function boot() {
   }
   await game.prepare();
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const swUrl = new URL("sw.js", window.location.href);
+    const scope = new URL("./", swUrl).pathname;
+    navigator.serviceWorker.register(swUrl.href, { scope }).catch(() => {});
   }
   window.birdHuntDebug = {
     runUpdateCheck,
