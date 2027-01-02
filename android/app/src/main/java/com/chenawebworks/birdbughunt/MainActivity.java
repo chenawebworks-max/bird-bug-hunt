@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -58,6 +59,13 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        webView.setOnTouchListener((view, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN && !view.hasFocus()) {
+                view.requestFocus();
+                view.requestFocusFromTouch();
+            }
+            return false;
+        });
         setContentView(webView);
         clearWebCacheAfterUpdate();
         ViewCompat.setOnApplyWindowInsetsListener(webView, (view, windowInsets) -> {

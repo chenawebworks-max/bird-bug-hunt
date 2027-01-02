@@ -57,6 +57,13 @@ jobs:
         working-directory: android
         run: chmod +x gradlew
 
+      - name: Run WebView input unit tests
+        working-directory: android
+        run: ./gradlew testReleaseUnitTest --no-daemon
+
       - name: Assemble release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Check APK bundles the name screen
+        run: node scripts/test_android_apk.mjs

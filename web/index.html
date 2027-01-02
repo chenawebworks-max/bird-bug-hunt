@@ -27,6 +27,10 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div id="intro" class="intro" hidden>
+    <video id="intro-video" playsinline muted autoplay preload="auto"></video>
+    <button type="button" id="btn-intro-skip">Skip</button>
+  </div>
   <canvas id="game-canvas"></canvas>
   <div id="app">
     <section id="screen-setup" class="screen active">
@@ -139,6 +143,7 @@
           <label class="check"><input id="opt-vibrate" type="checkbox" /> Vibration</label>
           <label class="check"><input id="opt-colorblind" type="checkbox" /> Colorblind outlines</label>
           <label class="check"><input id="opt-contrast" type="checkbox" /> High-contrast ground</label>
+          <label class="check"><input id="opt-intro" type="checkbox" /> Show intro on launch</label>
         </div>
         <div class="row" style="margin-top:16px">
           <button id="btn-save-custom">Save and play</button>

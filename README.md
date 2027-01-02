@@ -2,7 +2,7 @@
 
 A foraging game for pet birds. Creepy crawlies crawl, hop, and flutter across a photo-real ground. The bird pecks them for points. There is no lose state.
 
-On first launch, the owner enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles.
+On launch, a short muted intro plays and can be skipped. On first launch, the owner then enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles. Custom can turn the intro off.
 
 - Latest Android release: https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest
 - Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.1/bird-bug-hunt-1.1.1.apk

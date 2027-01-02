@@ -29,7 +29,11 @@ function waitForServer(url, tries = 40) {
 }
 
 async function withPage(run, storage) {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROME_PATH || "/usr/local/bin/google-chrome",
+    args: ["--autoplay-policy=no-user-gesture-required"],
+  });
   const context = await browser.newContext({
     ...devices["Pixel 7"],
     viewport: { width: 360, height: 640 },
@@ -56,6 +60,15 @@ async function tap(page, selector) {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
 
+async function skipIntro(page) {
+  const intro = page.locator("#intro.active");
+  await intro.waitFor({ timeout: 4000 });
+  const src = await page.locator("#intro-video").getAttribute("src");
+  assert.match(src || "", /intro-(portrait|landscape)\.mp4/);
+  await tap(page, "#btn-intro-skip");
+  await page.waitForFunction(() => document.getElementById("intro").hidden);
+}
+
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], {
   cwd: web,
   stdio: "ignore",
@@ -65,6 +78,7 @@ try {
   await waitForServer(base);
 
   await withPage(async (page) => {
+    await skipIntro(page);
     assert.equal(await page.locator("#screen-setup.active").count(), 1, "fresh install shows the name screen");
     assert.equal(await page.locator("#game-canvas").evaluate((el) => getComputedStyle(el).display), "none");
     assert.equal(await page.locator("#app").evaluate((el) => el.scrollTop), 0, "name screen should start at the top");
@@ -88,11 +102,13 @@ try {
     assert.equal(await page.locator("#home-profile").textContent(), "Pip");
 
     await page.reload({ waitUntil: "networkidle" });
+    await skipIntro(page);
     await page.waitForSelector("#screen-home.active");
     assert.equal(await page.locator("#home-profile").textContent(), "Pip");
   });
 
   await withPage(async (page) => {
+    await skipIntro(page);
     await tap(page, "#setup-name");
     await page.keyboard.type("Nori");
     await page.locator("#setup-name").press("Enter");
@@ -102,10 +118,12 @@ try {
 
   await withPage(
     async (page) => {
+      await skipIntro(page);
       await page.waitForSelector("#screen-home.active");
       assert.equal(await page.locator("#screen-setup.active").count(), 0, "upgrade keeps the saved bird name");
       assert.equal(await page.locator("#home-profile").textContent(), "Milly");
       await page.reload({ waitUntil: "networkidle" });
+      await skipIntro(page);
       await page.waitForSelector("#screen-home.active");
       assert.equal(await page.locator("#home-profile").textContent(), "Milly");
     },
@@ -123,6 +141,7 @@ try {
 
   await withPage(
     async (page) => {
+      await skipIntro(page);
       assert.equal(await page.locator("#screen-setup.active").count(), 1, "1.0.0 install with no saved name asks for a name");
       await tap(page, "#setup-name");
       await page.keyboard.type("Pip");
@@ -138,6 +157,37 @@ try {
       }),
     },
   );
+
+  await withPage(async (page) => {
+    await page.locator("#intro.active").waitFor({ timeout: 4000 });
+    assert.match(await page.locator("#intro-video").getAttribute("src"), /intro-portrait\.mp4/);
+    await page.waitForTimeout(1200);
+    const beforeRotate = await page.locator("#intro-video").evaluate((video) => video.currentTime);
+    assert.ok(beforeRotate > 0.6, "intro should be playing before rotation");
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.waitForTimeout(700);
+    assert.match(await page.locator("#intro-video").getAttribute("src"), /intro-landscape\.mp4/);
+    const afterRotate = await page.locator("#intro-video").evaluate((video) => video.currentTime);
+    assert.ok(afterRotate > 0.5, `rotation should keep playback position, got ${afterRotate}`);
+    await tap(page, "#btn-intro-skip");
+    await page.waitForFunction(() => document.getElementById("intro").hidden);
+    await page.waitForSelector("#screen-setup.active");
+    await tap(page, "#setup-name");
+    await page.keyboard.type("Kiri");
+    await tap(page, "#btn-setup-continue");
+    await page.waitForSelector("#screen-home.active");
+    assert.equal(await page.locator("#home-profile").textContent(), "Kiri");
+  });
+
+  await withPage(async (page) => {
+    await page.route("**/assets/intro/*.mp4", (route) => route.abort());
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#screen-setup.active", { timeout: 6000 });
+    assert.equal(await page.locator("#intro.active").count(), 0, "failed intro should not leave a blank screen");
+    await tap(page, "#setup-name");
+    await page.keyboard.type("Pico");
+    assert.equal(await page.locator("#setup-name").inputValue(), "Pico");
+  });
 
   console.log("Name entry touch tests passed.");
 } finally {

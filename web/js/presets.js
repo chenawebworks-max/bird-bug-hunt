@@ -355,6 +355,7 @@ export const DEFAULT_SETTINGS = {
   sessionMinutes: 0,
   colorblind: false,
   highContrast: false,
+  introOn: true,
   hitScale: 2.15,
 };
 

@@ -19,6 +19,34 @@ html, body {
   overflow: hidden;
 }
 
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  background: #10160e;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+.intro.active { display: block; }
+.intro.fading { opacity: 0; }
+.intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #10160e;
+}
+#btn-intro-skip {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 41;
+  padding: 10px 14px;
+  font-size: 1rem;
+}
+body.intro-playing #app,
+body.intro-playing #game-canvas { visibility: hidden; }
+
 #game-canvas {
   position: fixed;
   inset: 0;
