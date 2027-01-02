@@ -33,6 +33,7 @@ export class Game {
     this.onPointerDown = this.onPointerDown.bind(this);
     this.onPointerMove = this.onPointerMove.bind(this);
     this.onPointerUp = this.onPointerUp.bind(this);
+    this.onContextMenu = this.onContextMenu.bind(this);
     this.resize = this.resize.bind(this);
   }
 
@@ -117,6 +118,7 @@ export class Game {
     this.canvas.addEventListener("pointermove", this.onPointerMove);
     this.canvas.addEventListener("pointerup", this.onPointerUp);
     this.canvas.addEventListener("pointercancel", this.onPointerUp);
+    this.canvas.addEventListener("contextmenu", this.onContextMenu);
   }
 
   unbind() {
@@ -125,6 +127,7 @@ export class Game {
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
     this.canvas.removeEventListener("pointerup", this.onPointerUp);
     this.canvas.removeEventListener("pointercancel", this.onPointerUp);
+    this.canvas.removeEventListener("contextmenu", this.onContextMenu);
   }
 
   onPointerDown(ev) {
@@ -166,6 +169,10 @@ export class Game {
   onPointerUp(ev) {
     this.pointers.delete(ev.pointerId);
     if (this.hold && ev.pointerId === this.hold.id) this.hold = null;
+  }
+
+  onContextMenu(ev) {
+    ev.preventDefault();
   }
 
   loop(ts) {

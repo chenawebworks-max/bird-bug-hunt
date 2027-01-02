@@ -21,6 +21,12 @@ export function loadSettings() {
   return { ...DEFAULT_SETTINGS, ...read(SETTINGS_KEY, {}) };
 }
 
+export function hasNamedProfile() {
+  const saved = read(SETTINGS_KEY, null);
+  if (!saved || typeof saved !== "object") return false;
+  return Boolean(String(saved.profileName || "").trim());
+}
+
 export function saveSettings(settings) {
   write(SETTINGS_KEY, settings);
 }

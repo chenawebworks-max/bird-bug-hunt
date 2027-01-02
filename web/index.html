@@ -7,6 +7,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Bird Bug Hunt</title>
+  <meta property="og:title" content="Bird Bug Hunt" />
+  <meta property="og:image" content="/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icons/icon-192.png" />
   <link rel="shortcut icon" href="assets/icons/icon-48.png" />
@@ -15,7 +21,32 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="app">
-    <section id="screen-home" class="screen active">
+    <section id="screen-setup" class="screen active">
+      <div class="hero">
+        <div class="brand">
+          <img src="assets/icons/icon-192.png" alt="" />
+          <div>
+            <h1>Bird Bug Hunt</h1>
+            <p>A foraging game for pet birds. Peck the crawlies. No losing, just hunting.</p>
+          </div>
+        </div>
+        <form id="setup-form" class="hero-card">
+          <h2>What is your bird’s name?</h2>
+          <p class="note">This name appears on the menu and in saved profiles. You can change it later.</p>
+          <label class="field">Bird name
+            <input id="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name" />
+          </label>
+          <p class="note">Bird type is optional. You can change it later.</p>
+          <div id="setup-birds" class="setup-birds"></div>
+          <p id="setup-error" class="setup-error" hidden>Enter a bird name to continue.</p>
+          <div class="row" style="margin-top:14px">
+            <button id="btn-setup-continue" type="submit">Continue</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="screen-home" class="screen">
       <div class="hero">
         <div class="brand">
           <img src="assets/icons/icon-192.png" alt="" />
@@ -25,7 +56,7 @@
           </div>
         </div>
         <div class="hero-card">
-          <h2 id="home-profile">Milly</h2>
+          <h2 id="home-profile"></h2>
           <p id="home-bird-note" class="note"></p>
           <div class="row" style="margin-top:14px">
             <button id="btn-play">Play</button>
@@ -36,7 +67,7 @@
           </div>
           <div id="update-banner" class="update-banner"></div>
         </div>
-        <p class="note">During play, hold a finger still for 3 seconds to pause. Ordinary pecks never open menus.</p>
+        <p class="note">During play, hold a finger or mouse button still for 3 seconds to pause. Ordinary pecks and clicks never open menus.</p>
       </div>
     </section>
 

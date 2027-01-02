@@ -126,6 +126,26 @@ button:disabled { opacity: 0.5; }
 }
 .bird-card small { display: block; color: var(--muted); margin-top: 6px; font-weight: 400; }
 
+.setup-birds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.setup-birds button {
+  background: var(--card);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+.setup-birds button.selected {
+  outline: 3px solid var(--accent);
+}
+.setup-error {
+  color: #f0b7a4;
+  margin: 10px 0 0;
+}
+
 label.field {
   display: grid;
   gap: 6px;
@@ -140,6 +160,11 @@ input[type="range"], select, input[type="text"] {
   background: #1c2418;
   color: var(--ink);
   font-size: 1rem;
+}
+input[type="text"] {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
 }
 .checks {
   display: grid;

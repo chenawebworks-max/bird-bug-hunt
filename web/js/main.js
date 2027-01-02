@@ -1,5 +1,14 @@
 import { BIRDS, BUGS, BACKGROUNDS, birdById, settingsFromBird, APP_VERSION } from "./presets.js";
-import { loadSettings, saveSettings, loadProfiles, upsertProfile, deleteProfile, loadStats, recordSession } from "./storage.js";
+import {
+  loadSettings,
+  saveSettings,
+  hasNamedProfile,
+  loadProfiles,
+  upsertProfile,
+  deleteProfile,
+  loadStats,
+  recordSession,
+} from "./storage.js";
 import { GameAudio } from "./audio.js";
 import { Game } from "./game.js";
 import { checkForUpdate, startNativeInstall } from "./update.js";
@@ -8,6 +17,7 @@ const audio = new GameAudio();
 const canvas = document.getElementById("game-canvas");
 let settings = loadSettings();
 let pendingUpdate = null;
+let setupBirdId = settings.birdId || "gcc";
 
 const game = new Game({
   canvas,
@@ -18,6 +28,15 @@ const game = new Game({
 
 function $(id) {
   return document.getElementById(id);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function showScreen(name) {
@@ -36,13 +55,44 @@ function renderHome() {
   $("home-bird-note").textContent = `${bird.name}. ${bird.note}`;
 }
 
+function renderSetupBirds() {
+  const grid = $("setup-birds");
+  grid.innerHTML = "";
+  for (const bird of BIRDS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = bird.id === setupBirdId ? "selected" : "";
+    btn.textContent = bird.name;
+    btn.addEventListener("click", () => {
+      setupBirdId = bird.id;
+      renderSetupBirds();
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function finishSetup(event) {
+  event.preventDefault();
+  const name = $("setup-name").value.trim();
+  if (!name) {
+    $("setup-error").hidden = false;
+    $("setup-name").focus();
+    return;
+  }
+  $("setup-error").hidden = true;
+  settings = settingsFromBird(setupBirdId, settings);
+  settings.profileName = name;
+  persist();
+  showScreen("home");
+}
+
 function renderBirds() {
   const grid = $("bird-grid");
   grid.innerHTML = "";
   for (const bird of BIRDS) {
     const btn = document.createElement("button");
     btn.className = `bird-card${bird.id === settings.birdId ? " selected" : ""}`;
-    btn.innerHTML = `<strong>${bird.name}</strong><small>${bird.note}</small>`;
+    btn.innerHTML = `<strong>${escapeHtml(bird.name)}</strong><small>${escapeHtml(bird.note)}</small>`;
     btn.addEventListener("click", () => {
       settings = settingsFromBird(bird.id, settings);
       persist();
@@ -71,7 +121,7 @@ function renderCustom() {
 
   const bg = $("opt-bg");
   bg.innerHTML = Object.values(BACKGROUNDS)
-    .map((b) => `<option value="${b.id}">${b.name}</option>`)
+    .map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`)
     .join("");
   bg.value = settings.background;
 
@@ -115,14 +165,14 @@ function renderProfiles() {
   const list = $("profile-list");
   const profiles = loadProfiles();
   if (!profiles.length) {
-    list.innerHTML = `<div class="panel"><p>No saved profiles yet. Save one from Custom, for example “Milly”.</p></div>`;
+    list.innerHTML = `<div class="panel"><p>No saved profiles yet. Save one from Custom using your bird’s name.</p></div>`;
     return;
   }
   list.innerHTML = "";
   for (const profile of profiles) {
     const card = document.createElement("div");
     card.className = "panel";
-    card.innerHTML = `<h3>${profile.name}</h3><p class="note">${birdById(profile.settings.birdId).name}</p>`;
+    card.innerHTML = `<h3>${escapeHtml(profile.name)}</h3><p class="note">${escapeHtml(birdById(profile.settings.birdId).name)}</p>`;
     const row = document.createElement("div");
     row.className = "row";
     const load = document.createElement("button");
@@ -169,7 +219,7 @@ function renderStats() {
           .slice(0, 8)
           .map(
             (s) =>
-              `<p>${new Date(s.endedAt).toLocaleString()} · ${birdById(s.birdId).name} · ${s.catches} caught · ${s.seconds}s</p>`,
+              `<p>${escapeHtml(new Date(s.endedAt).toLocaleString())} · ${escapeHtml(birdById(s.birdId).name)} · ${s.catches} caught · ${s.seconds}s</p>`,
           )
           .join("") || "<p>Play a round to see stats here.</p>"
       }
@@ -178,6 +228,10 @@ function renderStats() {
 }
 
 async function startPlay() {
+  if (!String(settings.profileName || "").trim()) {
+    showScreen("setup");
+    return;
+  }
   await audio.unlock();
   document.body.classList.add("playing");
   $("pause-overlay").classList.remove("active");
@@ -211,10 +265,10 @@ async function runUpdateCheck() {
       banner.classList.remove("show");
       return result;
     }
-    if (result.newer) {
+    if (window.BirdHuntNative && result.newer) {
       pendingUpdate = result;
       banner.classList.add("show");
-      banner.innerHTML = `Version ${result.latest} is ready. Current version is ${result.current}.`;
+      banner.innerHTML = `Version ${escapeHtml(result.latest)} is ready. Current version is ${escapeHtml(result.current)}.`;
       $("update-copy").textContent = `Bird Bug Hunt ${result.latest} is available. This device has ${result.current}.`;
       $("update-overlay").classList.add("active");
     } else if (result.unpublished) {
@@ -222,7 +276,9 @@ async function runUpdateCheck() {
       banner.textContent = `Version ${APP_VERSION}. No GitHub release is published yet.`;
     } else {
       banner.classList.add("show");
-      banner.textContent = `Up to date (${APP_VERSION}).`;
+      banner.textContent = window.BirdHuntNative
+        ? `Up to date (${APP_VERSION}).`
+        : `Web version ${APP_VERSION}.`;
     }
     return result;
   } catch (err) {
@@ -231,6 +287,7 @@ async function runUpdateCheck() {
 }
 
 function bindUi() {
+  $("setup-form").addEventListener("submit", finishSetup);
   $("btn-play").addEventListener("click", startPlay);
   $("btn-birds").addEventListener("click", () => {
     renderBirds();
@@ -270,7 +327,12 @@ function bindUi() {
   $("btn-save-profile").addEventListener("click", () => {
     readCustomForm();
     persist();
-    upsertProfile(settings.profileName || "Milly", settings);
+    const name = String(settings.profileName || "").trim();
+    if (!name) {
+      showScreen("setup");
+      return;
+    }
+    upsertProfile(name, settings);
     renderProfiles();
     showScreen("profiles");
   });
@@ -296,7 +358,15 @@ function bindUi() {
 
 async function boot() {
   bindUi();
-  renderHome();
+  renderSetupBirds();
+  if (hasNamedProfile()) {
+    settings = loadSettings();
+    renderHome();
+    showScreen("home");
+  } else {
+    showScreen("setup");
+    $("setup-name").focus();
+  }
   await game.prepare();
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {
     navigator.serviceWorker.register("sw.js").catch(() => {});

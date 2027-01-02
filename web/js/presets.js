@@ -1,5 +1,5 @@
-export const APP_VERSION = "1.0.0";
-export const APP_VERSION_CODE = 1;
+export const APP_VERSION = "1.1.0";
+export const APP_VERSION_CODE = 2;
 export const GITHUB_REPO = "chenawebworks-max/bird-bug-hunt";
 
 export const BUGS = {
@@ -336,7 +336,7 @@ export const BIRDS = [
 
 export const DEFAULT_SETTINGS = {
   birdId: "gcc",
-  profileName: "Milly",
+  profileName: "",
   bugs: [...BIRDS[0].bugs],
   count: 7,
   speed: 1,
