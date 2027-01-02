@@ -1,0 +1,11 @@
+{
+  "name": "bird-bug-hunt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test_game.mjs && node scripts/build_web.mjs && node scripts/test_web_subpath.mjs && node scripts/test_name_entry.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

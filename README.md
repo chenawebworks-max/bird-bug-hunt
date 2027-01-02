@@ -5,7 +5,7 @@ A foraging game for pet birds. Creepy crawlies crawl, hop, and flutter across a 
 On first launch, the owner enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles.
 
 - Latest Android release: https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest
-- Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.0/bird-bug-hunt-1.1.0.apk
+- Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.1/bird-bug-hunt-1.1.1.apk
 
 No ads. No tracking. No review nags.
 
@@ -80,7 +80,7 @@ node scripts/test_web_subpath.mjs
 
 On first update, Android may ask you to allow this app to install packages. That permission is only used for GitHub APK updates.
 
-Installed copies of 1.0.0 check GitHub Releases on launch and can install 1.1.0 over the old app when the new APK is signed with the same key.
+Installed copies of 1.0.0 or 1.1.0 check GitHub Releases on launch and can install 1.1.1 over the old app when the new APK is signed with the same key. A saved bird name, including an existing profile from 1.0.0, is kept. A fresh install asks for the bird’s name.
 
 ### Screen pinning (extra lock)
 
@@ -145,7 +145,7 @@ On launch, the Android app asks GitHub for the latest release of this repo. If t
 
 `versionCode` and `versionName` live in `android/app/build.gradle`.
 
-GitHub Actions builds a signed APK when a tag like `v1.1.0` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
+GitHub Actions builds a signed APK when a tag like `v1.1.1` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
 
 ### Signing secrets
 

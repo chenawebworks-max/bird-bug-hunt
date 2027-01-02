@@ -395,8 +395,38 @@ async function runUpdateCheck() {
   }
 }
 
+function keepFieldVisible(el) {
+  if (!el || typeof el.scrollIntoView !== "function") return;
+  el.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
+function bindKeyboardAvoidance() {
+  document.querySelectorAll("input[type='text']").forEach((el) => {
+    el.addEventListener("focus", () => {
+      keepFieldVisible(el);
+      setTimeout(() => keepFieldVisible(el), 280);
+    });
+  });
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const sync = () => {
+    const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    document.documentElement.style.setProperty("--keyboard-inset", `${Math.round(inset)}px`);
+    const active = document.activeElement;
+    if (active && active.matches("input, select, textarea")) keepFieldVisible(active);
+  };
+  viewport.addEventListener("resize", sync);
+  viewport.addEventListener("scroll", sync);
+}
+
 function bindUi() {
   $("setup-form").addEventListener("submit", finishSetup);
+  $("setup-name").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finishSetup(event);
+    }
+  });
   document.querySelectorAll("[data-safety-dismiss]").forEach((btn) => {
     btn.addEventListener("click", dismissSafety);
   });
@@ -482,6 +512,7 @@ function bindUi() {
 
 async function boot() {
   bindUi();
+  bindKeyboardAvoidance();
   renderSetupBirds();
   renderSafety();
   if (hasNamedProfile()) {
@@ -491,6 +522,7 @@ async function boot() {
   } else {
     showScreen("setup");
     $("setup-name").focus();
+    keepFieldVisible($("setup-name"));
   }
   await game.prepare();
   if ("serviceWorker" in navigator && !window.BirdHuntNative) {

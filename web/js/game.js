@@ -73,6 +73,7 @@ export class Game {
     this.unbind();
     this.audio.stopAmbient();
     window.BirdHuntNative?.setKeepScreenOn?.(false);
+    window.BirdHuntNative?.setImmersive?.(false);
     const elapsed = Math.round((Date.now() - this.startedAt) / 1000);
     return {
       taps: this.taps,
