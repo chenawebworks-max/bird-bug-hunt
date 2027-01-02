@@ -2,10 +2,10 @@
 
 A foraging game for pet birds. Creepy crawlies crawl, hop, and flutter across a photo-real ground. The bird pecks them for points. There is no lose state.
 
-On launch, a short muted intro plays and can be skipped. On first launch, the owner then enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles. Custom can turn the intro off.
+On launch, a short muted intro plays and can be skipped. Near the end, a Bird Bug Hunt title card fades in over the last frame, with the line “Peck the crawlies. No losing, just hunting.” Tap to start continues to the bird-name screen on first launch, or to the menu after that. Skip jumps past both the clip and the title. On first launch, the owner then enters the bird’s name and can optionally pick a bird type. That name is used on the menu and in saved profiles. Custom can turn the intro off.
 
 - Latest Android release: https://github.com/chenawebworks-max/bird-bug-hunt/releases/latest
-- Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.1/bird-bug-hunt-1.1.1.apk
+- Direct APK: https://github.com/chenawebworks-max/bird-bug-hunt/releases/download/v1.1.2/bird-bug-hunt-1.1.2.apk
 
 No ads. No tracking. No review nags.
 
@@ -35,7 +35,8 @@ No ads. No tracking. No review nags.
 - Score only. New bugs keep spawning
 - Soft generated score sounds: a gentle two-note whistle, a soft pop, or a quiet crunch, varied slightly each catch
 - Bird presets based on wild foraging and common feeder insects
-- Custom bugs, count, speed, size, background, volume, timer, vibration, colorblind outlines, high-contrast ground
+- Custom bugs, count, speed, size, volume, timer, vibration, colorblind outlines, high-contrast ground
+- Background picker at the top of Custom, with Random first and a thumbnail for each background
 - Random play backgrounds by default, or lock a favorite: leafy foliage, forest floor, tree bark, meadow, garden soil, mossy log
 - First-launch bird name prompt and saved profiles
 - Short dismissible safety tip on first launch and the menu
@@ -80,7 +81,7 @@ node scripts/test_web_subpath.mjs
 
 On first update, Android may ask you to allow this app to install packages. That permission is only used for GitHub APK updates.
 
-Installed copies of 1.0.0 or 1.1.0 check GitHub Releases on launch and can install 1.1.1 over the old app when the new APK is signed with the same key. A saved bird name, including an existing profile from 1.0.0, is kept. A fresh install asks for the bird’s name.
+Installed copies of 1.0.0, 1.1.0, or 1.1.1 check GitHub Releases once on launch. They do not install a new APK by themselves. When a newer release is found, the app shows **Update available**. Tap **Install update**. If Android asks, allow Bird Bug Hunt to install apps, then tap **Install update** again and confirm the system Install screen. A saved bird name, including an existing profile from 1.0.0, is kept. A fresh install asks for the bird’s name.
 
 ### Screen pinning (extra lock)
 
@@ -145,7 +146,7 @@ On launch, the Android app asks GitHub for the latest release of this repo. If t
 
 `versionCode` and `versionName` live in `android/app/build.gradle`.
 
-GitHub Actions builds a signed APK when a tag like `v1.1.1` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
+GitHub Actions builds a signed APK when a tag like `v1.1.2` is pushed, then publishes a GitHub Release. Pull requests also run an unsigned assemble check so a broken Android build is caught before tagging.
 
 ### Signing secrets
 

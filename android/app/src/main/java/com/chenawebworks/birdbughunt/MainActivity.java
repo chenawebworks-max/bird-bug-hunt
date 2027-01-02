@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (PackageManager.NameNotFoundException e) {
-                return "1.1.1";
+                return "1.1.2";
             }
         }
 

@@ -1,4 +1,4 @@
-const CACHE = "bird-bug-hunt-v7";
+const CACHE = "bird-bug-hunt-v8";
 const ASSETS = [
   "./",
   "./index.html",
