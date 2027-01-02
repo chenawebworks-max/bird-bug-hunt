@@ -32,9 +32,12 @@ const storage = unzipText("assets/www/js/storage.js");
 assert.match(storage, /bird-bug-hunt-settings/);
 assert.match(storage, /hasNamedProfile/);
 
+const sdkRoot = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || "";
 const aaptCandidates = [
   process.env.AAPT,
+  sdkRoot && path.join(sdkRoot, "build-tools", "35.0.0", "aapt"),
   "/home/ubuntu/android-sdk/build-tools/35.0.0/aapt",
+  "/usr/local/lib/android/sdk/build-tools/35.0.0/aapt",
   "aapt",
 ].filter(Boolean);
 
